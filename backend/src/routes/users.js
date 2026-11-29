@@ -55,7 +55,7 @@ router.get('/by-slug/:slug', async (req, res, next) => {
       ],
       isActive: true,
       role: { $in: PUBLIC_AUTHOR_ROLES },
-    }).select('name bio avatar role jobTitle socialLinks createdAt').lean();
+    }).select('name academicTitle bio avatar role jobTitle socialLinks createdAt').lean();
     if (!user) return errors.notFound(res, 'الكاتب');
     return success(res, user);
   } catch (err) { next(err); }
@@ -70,7 +70,7 @@ router.get('/authors', async (req, res, next) => {
     ]);
     const byId = new Map(counts.filter((c) => c._id).map((c) => [String(c._id), c]));
     const users = await User.find({ _id: { $in: [...byId.keys()] }, isActive: true, role: { $in: PUBLIC_AUTHOR_ROLES } })
-      .select('name slug bio avatar jobTitle')
+      .select('name academicTitle slug bio avatar jobTitle')
       .lean();
     const authors = users
       .map((u) => ({
@@ -93,7 +93,7 @@ router.get('/writers', verifyToken, requirePermission('articles.create'), async 
   try {
     const writers = await User.find({ role: { $in: STAFF_ROLES }, isActive: true })
       .sort('name')
-      .select('name avatar role jobTitle')
+      .select('name academicTitle avatar role jobTitle')
       .lean();
     return success(res, writers);
   } catch (err) { next(err); }
@@ -174,7 +174,7 @@ router.post('/', verifyToken, requirePermission('users.manage'), validate([
   body('role').isIn(['author', 'editor', 'admin']).withMessage('الدور غير صالح'),
 ]), async (req, res, next) => {
   try {
-    const { email, name, password, role, bio, jobTitle, avatar, socialLinks, permissionOverrides, isProfileOnly } = req.body;
+    const { email, name, academicTitle, password, role, bio, jobTitle, avatar, socialLinks, permissionOverrides, isProfileOnly } = req.body;
 
     if (!canManageTarget(req.user, role)) {
       return errors.forbidden(res, 'فقط المدير الأعلى يمكنه إنشاء حسابات بصلاحية مدير');
@@ -185,6 +185,7 @@ router.post('/', verifyToken, requirePermission('users.manage'), validate([
 
     const user = await User.create({
       name,
+      academicTitle,
       email,
       password,
       role,
@@ -321,7 +322,7 @@ router.put('/:id', verifyToken, requirePermission('users.manage'), validate([
       user.role = req.body.role;
     }
 
-    const allowed = ['name', 'isActive', 'bio', 'avatar', 'socialLinks', 'jobTitle', 'isProfileOnly'];
+    const allowed = ['name', 'academicTitle', 'isActive', 'bio', 'avatar', 'socialLinks', 'jobTitle', 'isProfileOnly'];
     allowed.forEach((f) => { if (req.body[f] !== undefined) user[f] = req.body[f]; });
 
     const overrides = cleanOverrides(req.body.permissionOverrides);
