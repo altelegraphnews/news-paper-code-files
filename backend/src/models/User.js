@@ -188,9 +188,12 @@ userSchema.index({ email: 1 });
 userSchema.index({ role: 1, isActive: 1 });
 userSchema.index({ createdAt: -1 });
 
-// Auto-generate slug from name on save
+// A writer's page address is made once, from the name, and then kept. It
+// used to be remade on every rename, so fixing a typo — or moving «د.» out of
+// the name into academicTitle — moved the writer's page and broke every link
+// readers, search engines and shared posts already pointed at.
 userSchema.pre('save', function (next) {
-  if (this.isModified('name') || !this.slug) {
+  if (!this.slug) {
     this.slug = this.name
       .trim()
       .toLowerCase()
