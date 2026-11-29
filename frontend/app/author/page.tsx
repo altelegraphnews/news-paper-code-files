@@ -6,6 +6,7 @@ import Reveal from '@/components/ui/Reveal';
 
 import { API_URL } from '@/lib/api';
 import { avatarUrl, avatarSrc } from '@/lib/utils/avatar';
+import { TITLE_IN_NAME, writerDisplayName } from '@/lib/utils/writerName';
 import { absoluteUrl } from '@/lib/utils/seoUtils';
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export const revalidate = 300;
 interface AuthorEntry {
   _id: string;
   name: string;
+  academicTitle?: string;
   slug?: string;
   bio?: string;
   avatar?: string;
@@ -59,12 +61,11 @@ const OTHER = '#';
 const HOUSE_ACCOUNT_SLUGS = new Set(['التلغراف']);
 
 /**
- * An academic title in front of a name: د. / أ.د. / أ. د / ا. د / م. and the
- * like. After أ. the د needs a dot or a space, so «أ. داود» keeps its داود.
- * "د. عدنان عويد" is filed under ع, by the name, and still shown with the
- * title.
+ * The academic title has its own field (academicTitle), so the name is
+ * filed as it is. A title still typed into the name — «د. عدنان عويد» — is
+ * skipped too, so a writer saved that way is still filed under ع.
  */
-const TITLE = /^(?:[أا]\s*\.\s*د(?:\s*\.|\s)\s*|[دمأ]\s*\.\s*)/;
+const TITLE = TITLE_IN_NAME;
 
 /**
  * The name as it is filed:
@@ -179,7 +180,7 @@ export default async function AuthorsIndexPage() {
                       >
                         {avatarUrl(author.avatar) ? (
                           <span className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 ring-1 ring-accent/40 transition-shadow duration-300 group-hover:ring-2 group-hover:ring-accent/70">
-                            <Image src={avatarSrc(author.avatar, 64)!} alt={author.name} fill unoptimized className="object-cover" sizes="64px" />
+                            <Image src={avatarSrc(author.avatar, 64)!} alt={writerDisplayName(author)} fill unoptimized className="object-cover" sizes="64px" />
                           </span>
                         ) : (
                           <span className="w-16 h-16 rounded-full bg-accent/15 ring-1 ring-accent/40 flex items-center justify-center flex-shrink-0 transition-shadow duration-300 group-hover:ring-2 group-hover:ring-accent/70">
@@ -194,7 +195,7 @@ export default async function AuthorsIndexPage() {
                             className="font-heading font-bold text-lg block mb-0.5"
                             style={{ color: 'var(--color-text-primary)' }}
                           >
-                            <span className="headline-link">{author.name}</span>
+                            <span className="headline-link">{writerDisplayName(author)}</span>
                           </span>
                           {author.jobTitle && (
                             <span className="text-xs font-arabic text-accent-700 dark:text-accent-300 block mb-1.5">
