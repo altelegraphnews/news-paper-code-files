@@ -14,6 +14,7 @@ import ViewTracker from '@/components/article/ViewTracker';
 import { Article } from '@/lib/types';
 import { formatArabicDateTime } from '@/lib/utils/dateUtils';
 import { avatarUrl, avatarSrc, avatarPortraitSrc } from '@/lib/utils/avatar';
+import { writerDisplayName } from '@/lib/utils/writerName';
 
 import { API_URL } from '@/lib/api';
 import {
@@ -91,7 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     keywords,
-    authors: article.author?.name ? [{ name: article.author.name }] : undefined,
+    authors: article.author?.name ? [{ name: writerDisplayName(article.author) }] : undefined,
     alternates: { canonical: url },
     openGraph: {
       type: 'article',
@@ -114,7 +115,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: SITE_NAME,
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
-      authors: article.author?.name ? [article.author.name] : undefined,
+      authors: article.author?.name ? [writerDisplayName(article.author)] : undefined,
       section: article.category?.name,
       tags: article.tags,
     },
@@ -222,7 +223,7 @@ export default async function ArticlePage({ params }: Props) {
               {avatarPortraitSrc(article.author.avatar, 96) ? (
                 <Image
                   src={avatarPortraitSrc(article.author.avatar, 96)!}
-                  alt={article.author.name}
+                  alt={writerDisplayName(article.author)}
                   fill
                   unoptimized
                   className="object-cover"
@@ -240,7 +241,7 @@ export default async function ArticlePage({ params }: Props) {
                 href={`/author/${article.author.slug || article.author._id}`}
                 className="font-heading font-bold text-lg sm:text-xl text-gray-900 dark:text-gray-100 hover:text-accent transition-colors"
               >
-                {article.author.name}
+                {writerDisplayName(article.author)}
               </Link>
               {(article.author.jobTitle || article.author.bio) && (
                 <p className="text-sm text-accent-700 dark:text-accent-300 mt-0.5 line-clamp-1">
@@ -345,7 +346,7 @@ export default async function ArticlePage({ params }: Props) {
             <div className="flex items-start gap-4">
               {avatarUrl(article.author.avatar) ? (
                 <div className="relative w-24 h-24 rounded-full overflow-hidden flex-shrink-0 ring-1 ring-accent/40">
-                  <Image src={avatarSrc(article.author.avatar, 96)!} alt={article.author.name} fill unoptimized className="object-cover" sizes="96px" />
+                  <Image src={avatarSrc(article.author.avatar, 96)!} alt={writerDisplayName(article.author)} fill unoptimized className="object-cover" sizes="96px" />
                 </div>
               ) : (
                 <div className="w-24 h-24 rounded-full bg-accent/15 ring-1 ring-accent/40 flex items-center justify-center flex-shrink-0">
@@ -357,7 +358,7 @@ export default async function ArticlePage({ params }: Props) {
                   href={`/author/${article.author.slug || article.author._id}`}
                   className="font-heading font-bold text-lg text-gray-900 dark:text-gray-100 hover:text-accent transition-colors block mb-1"
                 >
-                  {article.author.name}
+                  {writerDisplayName(article.author)}
                 </Link>
                 <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">{article.author.bio}</p>
               </div>
