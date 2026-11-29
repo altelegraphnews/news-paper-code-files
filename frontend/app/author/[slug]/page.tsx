@@ -18,6 +18,7 @@ import {
   jsonLdScript,
 } from '@/lib/utils/seoUtils';
 import { avatarUrl, avatarSrc } from '@/lib/utils/avatar';
+import { writerDisplayName } from '@/lib/utils/writerName';
 
 interface Props {
   params: { slug: string };
@@ -72,7 +73,7 @@ async function getAuthorData(slug: string, page = 1) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getAuthorData(params.slug);
-  const name = data?.author?.name || decodeURIComponent(params.slug);
+  const name = writerDisplayName(data?.author) || decodeURIComponent(params.slug);
   const url = absoluteUrl(`/author/${params.slug}`);
   const description = metaDescription(
     data?.author?.bio || `اقرأ جميع مواد الكاتب ${name} المنشورة في مجلة التلغراف الأدبية والثقافية.`
@@ -100,10 +101,10 @@ export default async function AuthorPage({ params, searchParams }: Props) {
   if (!data) notFound();
 
   const { author, articles, pagination } = data;
-  const name = author?.name || decodeURIComponent(params.slug);
+  const name = writerDisplayName(author) || decodeURIComponent(params.slug);
 
   const authorUrl = absoluteUrl(`/author/${params.slug}`);
-  const personLd = buildPersonSchema({ ...author, name });
+  const personLd = buildPersonSchema({ ...author, name: author?.name || name });
   const breadcrumbLd = buildBreadcrumbSchema([
     { name: 'الرئيسية', url: SITE_URL },
     { name: 'الكتّاب', url: absoluteUrl('/author') },
