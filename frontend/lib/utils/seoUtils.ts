@@ -269,6 +269,7 @@ export function buildArticleSchema(article: Article, url: string) {
       ? {
           '@type': 'Person',
           name: article.author.name,
+          honorificPrefix: article.author.academicTitle || undefined,
           url: article.author?.slug ? getAuthorUrl(article.author) : undefined,
         }
       : undefined,
@@ -287,6 +288,7 @@ type AuthorLike = Pick<Author, 'name'> &
   Partial<Pick<Author, 'slug' | '_id' | 'bio'>> & {
     avatar?: string | { url?: string };
     jobTitle?: string;
+    academicTitle?: string;
   };
 
 export function buildPersonSchema(author: AuthorLike) {
@@ -294,6 +296,7 @@ export function buildPersonSchema(author: AuthorLike) {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: author.name,
+    honorificPrefix: author.academicTitle || undefined,
     url: getAuthorUrl(author),
     image: (() => {
       const url = typeof author.avatar === 'string' ? author.avatar : author.avatar?.url;
