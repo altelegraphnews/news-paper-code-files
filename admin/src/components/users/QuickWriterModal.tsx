@@ -6,12 +6,14 @@ import { Modal } from '../ui/Modal'
 import MediaImage from '../ui/MediaImage'
 import { previewUrl } from '../../utils/mediaUrl'
 import { generateWriterCredentials } from '../../utils/credentials'
+import AcademicTitleField from './AcademicTitleField'
 import toast from 'react-hot-toast'
 import { Camera, Sparkles } from 'lucide-react'
 
 export interface QuickWriter {
   _id: string
   name: string
+  academicTitle?: string
   jobTitle?: string
 }
 
@@ -32,6 +34,7 @@ interface QuickWriterModalProps {
 export default function QuickWriterModal({ isOpen, onClose, writer, onCreated }: QuickWriterModalProps) {
   const isEdit = !!writer
   const [name, setName] = useState('')
+  const [academicTitle, setAcademicTitle] = useState('')
   const [jobTitle, setJobTitle] = useState('')
   const [bio, setBio] = useState('')
   const [avatarUrl, setAvatarUrl] = useState('')
@@ -43,6 +46,7 @@ export default function QuickWriterModal({ isOpen, onClose, writer, onCreated }:
   useEffect(() => {
     if (!isOpen) return
     setName(writer?.name ?? '')
+    setAcademicTitle(writer?.academicTitle ?? '')
     setJobTitle(writer?.jobTitle ?? '')
     setBio(writer?.bio ?? '')
     setAvatarUrl((typeof writer?.avatar === 'object' ? writer?.avatar?.url : writer?.avatar) ?? '')
@@ -76,13 +80,14 @@ export default function QuickWriterModal({ isOpen, onClose, writer, onCreated }:
         const id = writer.id || (writer as any)._id
         const res = await usersApi.update(id, {
           name: name.trim(),
+          academicTitle: academicTitle.trim(),
           jobTitle: jobTitle.trim(),
           bio: bio.trim(),
           avatar: avatarUrl ? { url: avatarUrl } : null,
         })
         const u = res.data?.data || {}
         toast.success('تم تحديث ملف الكاتب')
-        onCreated({ _id: u.id || u._id || id, name: u.name || name.trim(), jobTitle: u.jobTitle })
+        onCreated({ _id: u.id || u._id || id, name: u.name || name.trim(), academicTitle: u.academicTitle, jobTitle: u.jobTitle })
       } else {
         const creds = generateWriterCredentials(name)
         const res = await usersApi.create({
@@ -90,6 +95,7 @@ export default function QuickWriterModal({ isOpen, onClose, writer, onCreated }:
           email: creds.email,
           password: creds.password,
           role: 'author',
+          academicTitle: academicTitle.trim() || undefined,
           jobTitle: jobTitle.trim() || undefined,
           bio: bio.trim() || undefined,
           avatar: avatarUrl ? { url: avatarUrl } : undefined,
@@ -97,7 +103,7 @@ export default function QuickWriterModal({ isOpen, onClose, writer, onCreated }:
         })
         const u = res.data?.data || {}
         toast.success(`تم إنشاء ملف الكاتب «${name.trim()}»`)
-        onCreated({ _id: u.id || u._id, name: u.name || name.trim(), jobTitle: u.jobTitle })
+        onCreated({ _id: u.id || u._id, name: u.name || name.trim(), academicTitle: u.academicTitle, jobTitle: u.jobTitle })
       }
       onClose()
     } catch (err: any) {
@@ -137,7 +143,7 @@ export default function QuickWriterModal({ isOpen, onClose, writer, onCreated }:
             onChange={(e) => { handleFile(e.target.files?.[0]); e.target.value = '' }}
           />
           <div className="flex-1">
-            <label className="label-base">اسم الكاتب</label>
+            <label className="label-base">اسم الكاتب (بدون اللقب)</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -148,6 +154,8 @@ export default function QuickWriterModal({ isOpen, onClose, writer, onCreated }:
           </div>
         </div>
         {uploading && <p className="text-xs text-gold-600">جارِ رفع الصورة...</p>}
+
+        <AcademicTitleField value={academicTitle} onChange={setAcademicTitle} name={name} onNameChange={setName} />
 
         <div>
           <label className="label-base">المسمى الوظيفي (اختياري)</label>
