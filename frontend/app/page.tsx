@@ -204,18 +204,18 @@ function OpinionSection({
 
                 <div className="flex items-center justify-center gap-3">
                   {avatarUrl(article.author?.avatar) ? (
-                    <span className="relative w-9 h-9 rounded-full overflow-hidden ring-1 ring-accent/40">
-                      <Image src={avatarSrc(article.author?.avatar, 36)!} alt={article.author.name} fill unoptimized className="object-cover" sizes="36px" />
+                    <span className="relative w-[72px] h-[72px] flex-shrink-0 rounded-full overflow-hidden ring-2 ring-accent/40 transition-shadow duration-300 group-hover:ring-accent/70">
+                      <Image src={avatarSrc(article.author?.avatar, 72)!} alt={article.author.name} fill unoptimized className="object-cover" sizes="72px" />
                     </span>
                   ) : (
-                    <span className="w-9 h-9 rounded-full bg-accent/15 flex items-center justify-center ring-1 ring-accent/40">
-                      <span className="text-accent-700 dark:text-accent-300 font-heading font-bold text-sm">
+                    <span className="w-[72px] h-[72px] flex-shrink-0 rounded-full bg-accent/15 flex items-center justify-center ring-2 ring-accent/40">
+                      <span className="text-accent-700 dark:text-accent-300 font-heading font-bold text-2xl">
                         {article.author?.name?.charAt(0) || 'ك'}
                       </span>
                     </span>
                   )}
                   {article.author && (
-                    <span className="text-xs font-arabic" style={{ color: 'var(--color-text-muted)' }}>
+                    <span className="text-sm font-arabic font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
                       {article.author.name}
                     </span>
                   )}
