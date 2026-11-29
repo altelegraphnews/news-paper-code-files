@@ -97,7 +97,7 @@ const getArticles = async (req, res, next) => {
         .skip(skip)
         .limit(limitNum)
         .populate('category', 'name slug color')
-        .populate('author', 'name avatar slug')
+        .populate('author', 'name academicTitle avatar slug')
         .select(canEditAll ? '-content -revisions +submission' : '-content -revisions')
         .lean(),
       Article.countDocuments(filter),
@@ -133,8 +133,8 @@ const getArticle = async (req, res, next) => {
     const article = await baseQuery
       .populate('category', 'name slug color icon')
       .populate('subcategory', 'name slug')
-      .populate('author', 'name nameEn avatar bio jobTitle socialLinks slug')
-      .populate('coAuthors', 'name avatar')
+      .populate('author', 'name academicTitle nameEn avatar bio jobTitle socialLinks slug')
+      .populate('coAuthors', 'name academicTitle avatar')
       .populate('relatedArticles', 'title slug ogImage category publishedAt readingTimeMin')
       .lean();
 
@@ -289,7 +289,7 @@ const createArticle = async (req, res, next) => {
 
     const populated = await Article.findById(article._id)
       .populate('category', 'name slug')
-      .populate('author', 'name avatar slug')
+      .populate('author', 'name academicTitle avatar slug')
       .lean();
 
     announceArticle(article._id);
@@ -448,7 +448,7 @@ const updateArticle = async (req, res, next) => {
 
     const updated = await Article.findById(article._id)
       .populate('category', 'name slug')
-      .populate('author', 'name avatar slug')
+      .populate('author', 'name academicTitle avatar slug')
       .select('-revisions')
       .lean();
 
@@ -833,7 +833,7 @@ const getFeaturedArticles = async (req, res, next) => {
       .sort('-publishedAt')
       .limit(parseInt(limit))
       .populate('category', 'name slug color')
-      .populate('author', 'name avatar slug')
+      .populate('author', 'name academicTitle avatar slug')
       .select('-content -revisions')
       .lean();
 
