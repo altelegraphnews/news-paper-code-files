@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { usersApi, type UserRecord } from '../../api/users'
 import QuickWriterModal from '../../components/users/QuickWriterModal'
+import { writerDisplayName } from '../../utils/writerName'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Pagination } from '../../components/ui/Pagination'
@@ -140,7 +141,7 @@ export default function WriterManager() {
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="font-heading font-bold text-gray-900 dark:text-gray-100 truncate">{w.name}</p>
+                    <p className="font-heading font-bold text-gray-900 dark:text-gray-100 truncate">{writerDisplayName(w)}</p>
                     {w.jobTitle && <p className="text-xs text-gold-700 dark:text-gold-400 truncate">{w.jobTitle}</p>}
                   </div>
                 </div>
