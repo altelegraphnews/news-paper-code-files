@@ -47,7 +47,7 @@ router.get('/', publicLimiter, async (req, res, next) => {
           .skip(skip)
           .limit(limitNum)
           .populate('category', 'name slug color')
-          .populate('author', 'name avatar')
+          .populate('author', 'name academicTitle avatar')
           .select('-content -revisions')
           .lean(),
         Article.countDocuments(mongoFilter),
