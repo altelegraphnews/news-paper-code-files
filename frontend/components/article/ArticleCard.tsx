@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Article } from '@/lib/types';
 import { getRelativeTime } from '@/lib/utils/dateUtils';
+import { writerDisplayName } from '@/lib/utils/writerName';
 
 interface ArticleCardProps {
   article: Article;
@@ -23,7 +24,7 @@ function cardImage(article: Article): { url?: string; alt?: string } {
   if (article.category?.slug === 'شعر') {
     const avatar = article.author?.avatar as { url?: string } | string | undefined;
     const url = typeof avatar === 'string' ? avatar : avatar?.url;
-    if (url) return { url, alt: article.author?.name || article.title };
+    if (url) return { url, alt: writerDisplayName(article.author) || article.title };
   }
   return { url: article.ogImage?.url, alt: article.ogImage?.alt || article.title };
 }
@@ -117,7 +118,7 @@ export default function ArticleCard({
 
             <div className="rise rise-4 flex items-center gap-3 text-paper/60 text-xs font-arabic">
               {showAuthor && article.author?.name && (
-                <span className="font-medium text-accent-200">{article.author.name}</span>
+                <span className="font-medium text-accent-200">{writerDisplayName(article.author)}</span>
               )}
               {article.publishedAt && (
                 <time dateTime={article.publishedAt}>
@@ -161,7 +162,7 @@ export default function ArticleCard({
               </p>
             )}
             <div className="flex items-center gap-2 text-xs font-arabic mt-3" style={{ color: 'var(--color-text-muted)' }}>
-              {showAuthor && article.author?.name && <span>{article.author.name}</span>}
+              {showAuthor && article.author?.name && <span>{writerDisplayName(article.author)}</span>}
               {article.publishedAt && (
                 <>
                   <span className="text-accent" aria-hidden="true">◆</span>
@@ -264,7 +265,7 @@ export default function ArticleCard({
           </p>
         )}
         <div className="flex items-center gap-2 text-xs font-arabic" style={{ color: 'var(--color-text-muted)' }}>
-          {showAuthor && article.author?.name && <span>{article.author.name}</span>}
+          {showAuthor && article.author?.name && <span>{writerDisplayName(article.author)}</span>}
           {article.publishedAt && (
             <time dateTime={article.publishedAt}>{getRelativeTime(article.publishedAt)}</time>
           )}
