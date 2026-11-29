@@ -10,6 +10,7 @@ export interface UserRecord {
   avatar?: { url?: string } | string
   bio?: string
   jobTitle?: string
+  academicTitle?: string
   isProfileOnly?: boolean
   isActive: boolean
   lastLoginAt?: string
@@ -24,6 +25,7 @@ export interface CreateUserPayload {
   email: string
   password: string
   role: string
+  academicTitle?: string
   jobTitle?: string
   bio?: string
   avatar?: { url: string }
