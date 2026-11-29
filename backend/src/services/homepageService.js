@@ -27,7 +27,7 @@ const getSiteConfig = async (key) => {
 const withCardFields = (query) =>
   query
     .populate('category', 'name slug color')
-    .populate('author', 'name avatar slug')
+    .populate('author', 'name academicTitle avatar slug')
     .select('-content -revisions')
     .lean();
 
@@ -184,7 +184,7 @@ const buildHomepageData = async () => {
       })
         .sort('-publishedAt')
         .limit(4)
-        .populate('author', 'name avatar slug')
+        .populate('author', 'name academicTitle avatar slug')
         .select('-content -revisions')
         .lean();
       return { category: cat, articles };
@@ -215,7 +215,7 @@ const buildHomepageData = async () => {
     })
       .sort('-publishedAt')
       .limit(4)
-      .populate('author', 'name avatar bio')
+      .populate('author', 'name academicTitle avatar bio')
       .select('-content -revisions')
       .lean();
   }
