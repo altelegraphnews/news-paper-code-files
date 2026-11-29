@@ -17,6 +17,7 @@ import { useAuthStore } from '../../store/authStore'
 import { formatDate, toBaghdadInput, fromBaghdadInput } from '../../utils/dateUtils'
 import toast from 'react-hot-toast'
 import { clsx } from 'clsx'
+import { writerDisplayName } from '../../utils/writerName'
 import {
   Save, Send, Clock, Eye, ChevronDown, ChevronUp,
   Image as ImageIcon, X, AlertCircle, CheckCircle,
@@ -953,7 +954,7 @@ export default function ArticleEditor() {
                 <option value="">{isNew ? `أنا (${currentUser?.name ?? ''})` : 'بدون تغيير'}</option>
                 {writers.map((w) => (
                   <option key={w._id} value={w._id}>
-                    {w.name}{w.jobTitle ? ` — ${w.jobTitle}` : ''}
+                    {writerDisplayName(w)}{w.jobTitle ? ` — ${w.jobTitle}` : ''}
                   </option>
                 ))}
               </select>
