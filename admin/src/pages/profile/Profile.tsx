@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import MediaImage from '../../components/ui/MediaImage'
 import { previewUrl } from '../../utils/mediaUrl'
+import AcademicTitleField from '../../components/users/AcademicTitleField'
 import toast from 'react-hot-toast'
 import {
   UserCircle, Save, KeyRound, Camera, Twitter, Facebook, Linkedin, Globe,
@@ -22,6 +23,7 @@ const ROLE_LABELS: Record<string, string> = {
 interface ProfileForm {
   name: string
   nameEn: string
+  academicTitle: string
   jobTitle: string
   bio: string
   avatarUrl: string
@@ -36,7 +38,7 @@ interface ProfileForm {
 export default function Profile() {
   const { user, setUser } = useAuthStore()
   const [form, setForm] = useState<ProfileForm>({
-    name: '', nameEn: '', jobTitle: '', bio: '', avatarUrl: '',
+    name: '', nameEn: '', academicTitle: '', jobTitle: '', bio: '', avatarUrl: '',
     socialLinks: { twitter: '', facebook: '', linkedin: '', website: '' },
   })
   const [loading, setLoading] = useState(true)
@@ -61,6 +63,7 @@ export default function Profile() {
         setForm({
           name: me.name || '',
           nameEn: me.nameEn || '',
+          academicTitle: me.academicTitle || '',
           jobTitle: me.jobTitle || '',
           bio: me.bio || '',
           avatarUrl: me.avatar?.url || '',
@@ -83,6 +86,7 @@ export default function Profile() {
       const res = await apiClient.patch('/auth/me', {
         name: form.name.trim(),
         nameEn: form.nameEn.trim(),
+        academicTitle: form.academicTitle.trim(),
         jobTitle: form.jobTitle.trim(),
         bio: form.bio.trim(),
         avatar: form.avatarUrl ? { url: form.avatarUrl } : undefined,
@@ -180,13 +184,19 @@ export default function Profile() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="label-base">الاسم (توقيع المقالات)</label>
+            <label className="label-base">الاسم (توقيع المقالات، بدون اللقب)</label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               className="input-base text-sm"
             />
           </div>
+          <AcademicTitleField
+            value={form.academicTitle}
+            onChange={(academicTitle) => setForm((f) => ({ ...f, academicTitle }))}
+            name={form.name}
+            onNameChange={(name) => setForm((f) => ({ ...f, name }))}
+          />
           <div>
             <label className="label-base">الاسم بالإنجليزية (اختياري)</label>
             <input
