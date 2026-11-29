@@ -11,6 +11,7 @@ import { Article } from '@/lib/types';
 import { API_URL } from '@/lib/api';
 import { SITE_URL, SITE_NAME_EN, SITE_DESCRIPTION } from '@/lib/utils/seoUtils';
 import { avatarUrl, avatarSrc } from '@/lib/utils/avatar';
+import { writerDisplayName } from '@/lib/utils/writerName';
 
 export const metadata: Metadata = {
   // `title: { absolute }` opts out of the « %s | التلغراف » template, which
@@ -205,7 +206,7 @@ function OpinionSection({
                 <div className="flex items-center justify-center gap-3">
                   {avatarUrl(article.author?.avatar) ? (
                     <span className="relative w-[72px] h-[72px] flex-shrink-0 rounded-full overflow-hidden ring-2 ring-accent/40 transition-shadow duration-300 group-hover:ring-accent/70">
-                      <Image src={avatarSrc(article.author?.avatar, 72)!} alt={article.author.name} fill unoptimized className="object-cover" sizes="72px" />
+                      <Image src={avatarSrc(article.author?.avatar, 72)!} alt={writerDisplayName(article.author)} fill unoptimized className="object-cover" sizes="72px" />
                     </span>
                   ) : (
                     <span className="w-[72px] h-[72px] flex-shrink-0 rounded-full bg-accent/15 flex items-center justify-center ring-2 ring-accent/40">
@@ -216,7 +217,7 @@ function OpinionSection({
                   )}
                   {article.author && (
                     <span className="text-sm font-arabic font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
-                      {article.author.name}
+                      {writerDisplayName(article.author)}
                     </span>
                   )}
                 </div>
