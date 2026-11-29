@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Author } from '@/lib/types';
 import { avatarUrl, avatarSrc } from '@/lib/utils/avatar';
+import { writerDisplayName } from '@/lib/utils/writerName';
 
 interface AuthorCardProps {
   author: Author;
@@ -18,7 +19,7 @@ export default function AuthorCard({ author, publishedAt, readingTimeMin, classN
           {avatarUrl(author.avatar) ? (
             <Image
               src={avatarSrc(author.avatar, 72)!}
-              alt={author.name}
+              alt={writerDisplayName(author)}
               fill
               unoptimized
               className="object-cover"
@@ -36,7 +37,7 @@ export default function AuthorCard({ author, publishedAt, readingTimeMin, classN
           href={`/author/${author.slug || author._id}`}
           className="font-heading font-semibold text-gray-900 dark:text-gray-100 hover:text-accent transition-colors block"
         >
-          {author.name}
+          {writerDisplayName(author)}
         </Link>
         <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 flex-wrap">
           {publishedAt && (
