@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Article } from '@/lib/types';
 import { getRelativeTime } from '@/lib/utils/dateUtils';
+import { writerDisplayName } from '@/lib/utils/writerName';
 
 interface HeroCarouselProps {
   slides: Article[];
@@ -145,7 +146,7 @@ export default function HeroCarousel({ slides, interval = 6500, className = '' }
 
                 <div className={`${isActive ? 'rise rise-4' : ''} flex items-center gap-3 text-paper/60 text-xs font-arabic`}>
                   {article.author?.name && (
-                    <span className="font-medium text-accent-200">{article.author.name}</span>
+                    <span className="font-medium text-accent-200">{writerDisplayName(article.author)}</span>
                   )}
                   {article.publishedAt && (
                     <time dateTime={article.publishedAt}>{getRelativeTime(article.publishedAt)}</time>
