@@ -12,6 +12,8 @@ import MediaImage from '../../components/ui/MediaImage'
 import { useAuthStore } from '../../store/authStore'
 import toast from 'react-hot-toast'
 import { clsx } from 'clsx'
+import AcademicTitleField from '../../components/users/AcademicTitleField'
+import { writerDisplayName } from '../../utils/writerName'
 import {
   Search, RefreshCw, Edit2, UserX, UserCheck, Key, UserPlus,
   ShieldCheck, PenLine, Eye, EyeOff, Copy, Check, Camera, Sparkles, Trash2,
@@ -157,6 +159,7 @@ interface UserFormState {
   email: string
   password: string
   role: string
+  academicTitle: string
   jobTitle: string
   bio: string
   avatarUrl: string
@@ -164,7 +167,7 @@ interface UserFormState {
   overrides: Record<string, boolean>
 }
 
-const emptyForm: UserFormState = { name: '', email: '', password: '', role: 'author', jobTitle: '', bio: '', avatarUrl: '', isProfileOnly: false, overrides: {} }
+const emptyForm: UserFormState = { name: '', email: '', password: '', role: 'author', academicTitle: '', jobTitle: '', bio: '', avatarUrl: '', isProfileOnly: false, overrides: {} }
 
 export default function UserManager() {
   const currentUser = useAuthStore((s) => s.user)
@@ -298,6 +301,7 @@ export default function UserManager() {
       email: user.email,
       password: '',
       role: user.role,
+      academicTitle: user.academicTitle ?? '',
       jobTitle: user.jobTitle ?? '',
       bio: user.bio ?? '',
       avatarUrl: (typeof user.avatar === 'object' ? user.avatar?.url : user.avatar) ?? '',
@@ -323,6 +327,7 @@ export default function UserManager() {
           email: form.email.trim(),
           password: form.password,
           role: form.role,
+          academicTitle: form.academicTitle.trim() || undefined,
           jobTitle: form.jobTitle.trim() || undefined,
           bio: form.bio.trim() || undefined,
           avatar: form.avatarUrl ? { url: form.avatarUrl } : undefined,
@@ -333,6 +338,7 @@ export default function UserManager() {
         await usersApi.update(editUserId, {
           name: form.name.trim(),
           role: form.role as any,
+          academicTitle: form.academicTitle.trim(),
           jobTitle: form.jobTitle.trim(),
           bio: form.bio.trim(),
           avatar: form.avatarUrl ? { url: form.avatarUrl } : null,
@@ -479,7 +485,7 @@ export default function UserManager() {
                       <UserAvatar user={user} />
                       <div>
                         <p className="font-medium text-gray-900 dark:text-gray-100">
-                          {user.name}
+                          {writerDisplayName(user)}
                           {isSelf && <span className="mr-2 text-xs text-gold-600">(أنت)</span>}
                         </p>
                         <p className="text-xs text-gray-400 dark:text-gray-500" dir="ltr">{user.email}</p>
@@ -614,7 +620,7 @@ export default function UserManager() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="label-base">الاسم الكامل (سيظهر كتوقيع الكاتب)</label>
+              <label className="label-base">الاسم (بدون اللقب — سيظهر كتوقيع الكاتب)</label>
               <input
                 type="text"
                 value={form.name}
@@ -624,6 +630,12 @@ export default function UserManager() {
                 autoFocus={modalMode === 'create'}
               />
             </div>
+            <AcademicTitleField
+              value={form.academicTitle}
+              onChange={(academicTitle) => setForm((f) => ({ ...f, academicTitle }))}
+              name={form.name}
+              onNameChange={(name) => setForm((f) => ({ ...f, name }))}
+            />
             <div>
               <label className="label-base">المسمى الوظيفي (اختياري)</label>
               <input
