@@ -74,6 +74,17 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: [100, 'المسمى الوظيفي لا يتجاوز 100 حرف'],
     },
+    // The academic title printed in front of the name — «د.», «أ.د.», «أ.م.د.».
+    // Kept out of `name` so the writers index can file everyone by their name
+    // (د. عدنان عويد under ع, not د). Everywhere a reader sees the writer —
+    // byline, cards, author page, and the Telegram / Facebook / X posts — shows
+    // it in front of the name.
+    academicTitle: {
+      type: String,
+      trim: true,
+      maxlength: [30, 'اللقب العلمي لا يتجاوز 30 حرفاً'],
+      set: (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : v),
+    },
     avatar: {
       url: String,
       publicId: String,
