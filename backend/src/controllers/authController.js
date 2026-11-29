@@ -354,7 +354,7 @@ const getMe = async (req, res, next) => {
  */
 const updateMe = async (req, res, next) => {
   try {
-    const allowedFields = ['name', 'nameEn', 'bio', 'socialLinks', 'preferences', 'avatar', 'jobTitle'];
+    const allowedFields = ['name', 'academicTitle', 'nameEn', 'bio', 'socialLinks', 'preferences', 'avatar', 'jobTitle'];
     const updates = {};
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) updates[field] = req.body[field];
