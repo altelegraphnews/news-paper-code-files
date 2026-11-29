@@ -49,6 +49,8 @@ export interface Category {
 export interface Author {
   _id: string;
   name: string;
+  /** «د.», «أ.د.» — shown before the name; see lib/utils/writerName */
+  academicTitle?: string;
   slug?: string;
   jobTitle?: string;
   avatar?: string | { url?: string; publicId?: string };
