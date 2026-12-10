@@ -47,3 +47,6 @@ backend/backup/
 # ───────── Claude Code local settings ─────────
 # Records approved commands verbatim, which can include tokens pasted into one.
 .claude/settings.local.json
+
+# Local previews and screenshots
+previews/

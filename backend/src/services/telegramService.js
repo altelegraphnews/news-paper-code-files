@@ -9,6 +9,7 @@ require('../models/User');
 const config = require('../config/env');
 const logger = require('../utils/logger');
 const { bylineLine, AUTHOR_FIELDS } = require('../utils/byline');
+const { articlePlainText, splitText } = require('../utils/articleText');
 
 const API_BASE = 'https://api.telegram.org';
 
@@ -38,7 +39,12 @@ const articleUrl = (article) => {
   return encodeURI(`${base}/article/${category}/${article.slug}`);
 };
 
-const sendMessage = async (text) => {
+/**
+ * `preview` is the link whose card (built by Telegram from the page's Open
+ * Graph tags: the article's picture and headline) sits above the text; with
+ * no `preview` the message carries no card at all.
+ */
+const sendMessage = async ({ text, preview }) => {
   const res = await fetch(`${API_BASE}/bot${config.telegram.botToken}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -46,9 +52,9 @@ const sendMessage = async (text) => {
       chat_id: config.telegram.channelId,
       text,
       parse_mode: 'HTML',
-      // The preview card is the point — Telegram builds it from the page's
-      // Open Graph tags, so the article's own image and headline carry it.
-      disable_web_page_preview: false,
+      link_preview_options: preview
+        ? { url: preview, show_above_text: true, prefer_large_media: true }
+        : { is_disabled: true },
     }),
   });
 
@@ -59,21 +65,52 @@ const sendMessage = async (text) => {
   return body.result;
 };
 
-/** The channel post: section, headline, writer, excerpt, link. */
-const buildMessage = (article) => {
-  const lines = [];
-  if (article.category?.name) lines.push(`🗞 <b>${escapeHtml(article.category.name)}</b>`);
-  lines.push(`<b>${escapeHtml(trim(article.title, 200))}</b>`);
+// Telegram allows 4096 characters a message, counted after the HTML is
+// parsed. Body pieces stay well under it so the headline block of the first
+// message and the link line of the last always fit beside them.
+const TELEGRAM_LIMIT = 4096;
+const BODY_PIECE = 3400;
 
+/**
+ * The channel post, as one or more messages:
+ *
+ *  1. The article's card (picture + headline, from its link) above section,
+ *     headline and writer, then the start of the article.
+ *  2. The rest of the article, as many messages as it takes.
+ *  3. The link to the article on the site closes the last message.
+ *
+ * An article with no body falls back to the excerpt, as before.
+ */
+const buildMessages = (article) => {
+  const link = articleUrl(article);
+  const head = [];
+  if (article.category?.name) head.push(`🗞 <b>${escapeHtml(article.category.name)}</b>`);
+  head.push(`<b>${escapeHtml(trim(article.title, 200))}</b>`);
   const byline = bylineLine(article);
-  if (byline) lines.push(escapeHtml(byline));
+  if (byline) head.push(escapeHtml(byline));
 
-  const excerpt = trim(article.excerpt, 320);
-  if (excerpt) lines.push('', escapeHtml(excerpt));
+  const body = articlePlainText(article.content) || trim(article.excerpt, 320);
+  const pieces = body ? splitText(body, BODY_PIECE) : [];
+  const tail = `🔗 اقرأ المقال على موقع التلغراف:\n${link}`;
 
-  lines.push('', articleUrl(article));
-  return lines.join('\n');
+  const messages = pieces.map((piece, i) => ({
+    text: escapeHtml(piece),
+    preview: i === 0 ? link : null,
+  }));
+  if (!messages.length) messages.push({ text: '', preview: link });
+  messages[0].text = [head.join('\n'), messages[0].text].filter(Boolean).join('\n\n');
+
+  const last = messages[messages.length - 1];
+  if (last.text.length + tail.length + 2 <= TELEGRAM_LIMIT) {
+    last.text = `${last.text}\n\n${tail}`;
+  } else {
+    messages.push({ text: tail, preview: null });
+  }
+  return messages;
 };
+
+/** The first message only, kept for callers that want the headline post. */
+const buildMessage = (article) => buildMessages(article)[0].text;
 
 /**
  * Post an article to the channel, exactly once, ever.
@@ -92,6 +129,7 @@ const announceArticle = async (articleId) => {
   if (!isConfigured()) return;
 
   let claimed = false;
+  let sent = 0;
   try {
     const claim = await Article.updateOne(
       { _id: articleId, status: 'published', isDeleted: { $ne: true }, telegramPostedAt: null },
@@ -103,15 +141,21 @@ const announceArticle = async (articleId) => {
     const article = await Article.findById(articleId)
       .populate('category', 'name slug')
       .populate('author', AUTHOR_FIELDS)
-      .select('title excerpt slug category author')
+      .select('title excerpt content slug category author')
       .lean();
     if (!article) throw new Error('article vanished between claim and send');
 
-    await sendMessage(buildMessage(article));
-    logger.info(`📣 Telegram: announced "${article.title}"`);
+    const messages = buildMessages(article);
+    for (const message of messages) {
+      await sendMessage(message);
+      sent += 1;
+    }
+    logger.info(`📣 Telegram: announced "${article.title}" in ${messages.length} message(s)`);
   } catch (err) {
     logger.error(`Telegram announce failed: ${err.message}`);
-    if (claimed) {
+    // Once the first message is out the post exists; retrying would repeat it,
+    // so only a post that never started gives its claim back.
+    if (claimed && sent === 0) {
       // Let a later publish try again rather than silently losing the post.
       await Article.updateOne({ _id: articleId }, { $set: { telegramPostedAt: null } })
         .catch(() => {});
@@ -119,4 +163,4 @@ const announceArticle = async (articleId) => {
   }
 };
 
-module.exports = { isConfigured, announceArticle, buildMessage, articleUrl };
+module.exports = { isConfigured, announceArticle, buildMessage, buildMessages, articleUrl };

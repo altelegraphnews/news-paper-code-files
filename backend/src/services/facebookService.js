@@ -9,6 +9,7 @@ require('../models/User');
 const config = require('../config/env');
 const logger = require('../utils/logger');
 const { bylineLine, AUTHOR_FIELDS } = require('../utils/byline');
+const { articlePlainText } = require('../utils/articleText');
 
 // Pinned rather than floating: Graph drops old versions on a schedule, and a
 // silent bump is how a working integration starts failing after a deploy.
@@ -96,8 +97,24 @@ const postToFeed = async ({ message, link }) => {
   return body;
 };
 
-/** The Page post: section, headline, writer, excerpt. The link rides alongside. */
-const buildMessage = (article) => {
+// A Page post holds 63,206 characters; stay under it with room to spare.
+const FACEBOOK_LIMIT = 60000;
+
+/** Cut a long text at the last paragraph or word before `max`. */
+const clip = (text, max) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const at = Math.max(cut.lastIndexOf('\n\n'), cut.lastIndexOf(' '));
+  return `${(at > max * 0.8 ? cut.slice(0, at) : cut).trim()}…`;
+};
+
+/**
+ * The Page post: section, headline, writer, then the whole article as plain
+ * text. The link rides alongside, so the card (picture + headline) stays.
+ * `{ full: false }` gives the short version with the excerpt instead, for
+ * Instagram, whose captions stop at 2,200 characters.
+ */
+const buildMessage = (article, { full = true } = {}) => {
   const lines = [];
   if (article.category?.name) lines.push(`🗞 ${plain(article.category.name, 80)}`);
   lines.push(plain(article.title, 200));
@@ -105,10 +122,15 @@ const buildMessage = (article) => {
   const byline = bylineLine(article);
   if (byline) lines.push(byline);
 
-  const excerpt = plain(article.excerpt, 320);
-  if (excerpt) lines.push('', excerpt);
+  const body = full ? articlePlainText(article.content) : '';
+  if (body) {
+    lines.push('', body);
+  } else {
+    const excerpt = plain(article.excerpt, 320);
+    if (excerpt) lines.push('', excerpt);
+  }
 
-  return lines.join('\n');
+  return clip(lines.join('\n'), FACEBOOK_LIMIT);
 };
 
 /**
@@ -140,7 +162,7 @@ const announceOnFacebook = async (articleId) => {
     const article = await Article.findById(articleId)
       .populate('category', 'name slug')
       .populate('author', AUTHOR_FIELDS)
-      .select('title excerpt slug category author')
+      .select('title excerpt content slug category author')
       .lean();
     if (!article) throw new Error('article vanished between claim and send');
 

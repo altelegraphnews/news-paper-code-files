@@ -138,7 +138,8 @@ const xWeight = (text) => {
  *  - X builds a card from the page's Open Graph tags, so headline, writer
  *    and link.
  *  - Facebook gets the link as an attachment, so the Page shows a card rather
- *    than a bare URL, under the same message the direct Page announcer writes.
+ *    than a bare URL, under the same message the direct Page announcer writes:
+ *    headline, writer and the whole article as plain text.
  *  - Instagram has no link posts and no clickable links in captions. Every
  *    post is a picture, so it gets the cover with the link written out in the
  *    caption. An article without a cover cannot go there at all.
@@ -181,7 +182,7 @@ const NETWORKS = {
       const image = shareImage(article.ogImage?.url);
       if (!image) return null;
       return {
-        text: `${pageMessage(article)}\n\n${readable(link)}`,
+        text: `${pageMessage(article, { full: false })}\n\n${readable(link)}`,
         assets: [{ image: { url: image } }],
         metadata: { instagram: { type: 'post', shouldShareToFeed: true } },
       };
@@ -290,7 +291,7 @@ const announceViaBuffer = async (articleId) => {
     })
       .populate('category', 'name slug')
       .populate('author', AUTHOR_FIELDS)
-      .select('title excerpt slug category author ogImage')
+      .select('title excerpt content slug category author ogImage')
       .lean();
     if (!article) return;
 
