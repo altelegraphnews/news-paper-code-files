@@ -11,6 +11,8 @@ const { sanitizeHtml } = require('../utils/sanitizer');
 // own once-only guard and never throws, so publishing is unaffected either way.
 const { announceArticle } = require('../services/socialService');
 const editorialNotifier = require('../services/editorialNotifier');
+// Feeds the برقيات ticker from newly published articles; never throws.
+const tickerAuto = require('../services/tickerAutoService');
 
 // Mirrors the enum on the Article schema. Used to validate a caller-supplied
 // ?status= before it is allowed anywhere near the query filter.
@@ -293,6 +295,7 @@ const createArticle = async (req, res, next) => {
       .lean();
 
     announceArticle(article._id);
+    tickerAuto.onPublished(article._id);
 
     return created(res, populated, 'تم إنشاء المقال بنجاح');
   } catch (error) {
@@ -404,6 +407,8 @@ const updateArticle = async (req, res, next) => {
     if (scheduledNotification !== undefined) article.scheduledNotification = scheduledNotification;
     if (coAuthors !== undefined) article.coAuthors = coAuthors;
 
+    const wasPublished = article.status === 'published';
+
     // Handle status change
     if (status !== undefined && status !== article.status) {
       // Without publish rights only draft↔pending transitions are allowed
@@ -453,6 +458,8 @@ const updateArticle = async (req, res, next) => {
       .lean();
 
     announceArticle(article._id);
+    if (!wasPublished && article.status === 'published') tickerAuto.onPublished(article._id);
+    else tickerAuto.onUpdated(article._id);
 
     return success(res, updated, 'تم تحديث المقال بنجاح');
   } catch (error) {
@@ -480,6 +487,7 @@ const deleteArticle = async (req, res, next) => {
       } catch { /* non-critical */ }
 
       await Article.findByIdAndDelete(id);
+      tickerAuto.onRemoved(id);
 
       await logAction({
         req,
@@ -500,6 +508,7 @@ const deleteArticle = async (req, res, next) => {
     article.status = 'archived';
     article.archivedAt = new Date();
     await article.save();
+    tickerAuto.onRemoved(id);
 
     // Remove from search index
     try {
@@ -597,6 +606,7 @@ const publishArticle = async (req, res, next) => {
     });
 
     announceArticle(article._id);
+    tickerAuto.onPublished(article._id);
 
     return success(res, { id: article._id, slug: article.slug, publishedAt: article.publishedAt }, 'تم نشر المقال بنجاح');
   } catch (error) {
@@ -617,6 +627,7 @@ const archiveArticle = async (req, res, next) => {
     article.status = 'archived';
     article.archivedAt = new Date();
     await article.save();
+    tickerAuto.onRemoved(id);
 
     // Remove from search index
     try {
@@ -740,6 +751,7 @@ const approveArticle = async (req, res, next) => {
     await notifyWriter(article._id, (a) => editorialNotifier.notifyApproved(a));
 
     announceArticle(article._id);
+    tickerAuto.onPublished(article._id);
 
     return success(res, { id: article._id, status: 'published', publishedAt: article.publishedAt }, 'تمت الموافقة على المقال ونشره');
   } catch (error) { next(error); }
@@ -901,6 +913,7 @@ const unpublishArticle = async (req, res, next) => {
 
     article.status = 'draft';
     await article.save();
+    tickerAuto.onRemoved(article._id);
 
     try { await searchService.deleteArticle(id); } catch { /* non-critical */ }
 
@@ -927,6 +940,8 @@ const bulkDeleteArticles = async (req, res, next) => {
       { _id: { $in: ids }, isDeleted: { $ne: true } },
       { $set: { isDeleted: true, deletedAt: new Date(), deletedBy: req.user._id, status: 'archived' } }
     );
+
+    tickerAuto.onRemoved(ids);
 
     for (const id of ids) {
       try { await searchService.deleteArticle(id); } catch { /* non-critical */ }
@@ -962,7 +977,14 @@ const bulkUpdateStatus = async (req, res, next) => {
       { $set: update }
     );
 
-    if (status === 'published') ids.forEach((id) => announceArticle(id));
+    if (status === 'published') {
+      ids.forEach((id) => {
+        announceArticle(id);
+        tickerAuto.onPublished(id);
+      });
+    } else {
+      tickerAuto.onRemoved(ids);
+    }
 
     return success(res, { updated: ids.length }, `تم تحديث حالة ${ids.length} مقال`);
   } catch (error) { next(error); }

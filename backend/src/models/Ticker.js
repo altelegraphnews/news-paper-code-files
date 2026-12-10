@@ -19,6 +19,12 @@ const tickerSchema = new mongoose.Schema(
       ref: 'Article',
       default: null,
     },
+    // Added by tickerAutoService when the article was published (as opposed
+    // to typed in the admin). Retired automatic items are deleted.
+    autoAdded: {
+      type: Boolean,
+      default: false,
+    },
     type: {
       type: String,
       enum: ['breaking', 'info', 'update', 'promo'],
@@ -67,6 +73,7 @@ const tickerSchema = new mongoose.Schema(
 tickerSchema.index({ isActive: 1, priority: -1 });
 tickerSchema.index({ startAt: 1, endAt: 1 });
 tickerSchema.index({ type: 1, isActive: 1 });
+tickerSchema.index({ article: 1 });
 
 // Query helper: active tickers now
 tickerSchema.query.activeNow = function () {
