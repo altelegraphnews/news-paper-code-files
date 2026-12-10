@@ -126,7 +126,7 @@ export default function HeroCarousel({ slides, interval = 6500, className = '' }
               {/* Keyed on the slide index so the staggered rise replays on each change */}
               <div
                 key={isActive ? `on-${i}` : `off-${i}`}
-                className="absolute bottom-0 right-0 left-0 p-5 md:p-9 pb-14 md:pb-16"
+                className="absolute bottom-0 right-0 left-0 p-5 md:p-9 pb-14 md:pb-14"
               >
                 <div className={`${isActive ? 'rise rise-1' : ''} flex items-center gap-2.5 mb-4`}>
                   {article.isBreaking && (
@@ -143,7 +143,7 @@ export default function HeroCarousel({ slides, interval = 6500, className = '' }
                   <span className="morse-line morse-line--subtle w-16 hidden md:block" aria-hidden="true" />
                 </div>
 
-                <h2 className={`${isActive ? 'rise rise-2' : ''} text-2xl md:text-4xl lg:text-[2.75rem] font-heading font-bold text-paper leading-[1.5] mb-2 md:mb-2.5 line-clamp-3 [text-shadow:0_2px_24px_rgba(0,0,0,0.5)]`}>
+                <h2 className={`${isActive ? 'rise rise-2' : ''} text-2xl md:text-4xl lg:text-[2.75rem] font-heading font-bold text-paper leading-[1.4] mb-1 md:mb-1.5 line-clamp-3 [text-shadow:0_2px_24px_rgba(0,0,0,0.5)]`}>
                   <span className="headline-link">{slideTitle(article.title)}</span>
                 </h2>
 
@@ -152,7 +152,7 @@ export default function HeroCarousel({ slides, interval = 6500, className = '' }
                     excerpt and date were dropped so nothing but headline and
                     writer sit over the picture. */}
                 {article.author?.name && (
-                  <div className={`${isActive ? 'rise rise-3' : ''} inline-flex items-center gap-3.5 md:gap-4 pt-3 md:pt-3.5 border-t border-accent/35`}>
+                  <div className={`${isActive ? 'rise rise-3' : ''} inline-flex items-center gap-3.5 md:gap-4 pt-2.5 md:pt-3 border-t border-accent/35`}>
                     <span className="flex-shrink-0 rounded-full p-[2px] bg-gradient-to-b from-accent-200 to-accent-600 shadow-[0_4px_18px_rgba(0,0,0,0.45)]">
                       {avatarUrl(article.author.avatar) ? (
                         <span className="relative block w-14 h-14 md:w-[76px] md:h-[76px] rounded-full overflow-hidden ring-2 ring-ink/80">
