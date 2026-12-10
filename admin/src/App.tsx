@@ -16,6 +16,7 @@ const HomepageControl  = lazy(() => import('./pages/homepage/HomepageControl'))
 const UserManager      = lazy(() => import('./pages/users/UserManager'))
 const WriterManager    = lazy(() => import('./pages/writers/WriterManager'))
 const CommentModeration= lazy(() => import('./pages/comments/CommentModeration'))
+const ReportList       = lazy(() => import('./pages/reports/ReportList'))
 const TickerManager    = lazy(() => import('./pages/tickers/TickerManager'))
 const MediaLibrary     = lazy(() => import('./pages/media/MediaLibrary'))
 const SiteSettings     = lazy(() => import('./pages/settings/SiteSettings'))
@@ -97,6 +98,7 @@ export default function App() {
                 </Route>
                 <Route element={<PermissionGuard permission="comments.moderate" />}>
                   <Route path="/comments"           element={<CommentModeration />} />
+                  <Route path="/reports"            element={<ReportList />} />
                 </Route>
                 <Route element={<PermissionGuard permission="tickers.manage" />}>
                   <Route path="/tickers"            element={<TickerManager />} />

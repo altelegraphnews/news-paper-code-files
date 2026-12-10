@@ -4,7 +4,7 @@ import { clsx } from 'clsx'
 import {
   LayoutDashboard, FileText, FolderOpen, Home, Users, MessageSquare,
   Radio, Image, Calendar, Settings, LogOut, ChevronRight, ChevronLeft,
-  ClipboardCheck, UserCircle, Feather,
+  ClipboardCheck, UserCircle, Feather, Flag,
 } from 'lucide-react'
 import { useUIStore } from '../../store/uiStore'
 import { useAuthStore, PermissionKey } from '../../store/authStore'
@@ -32,6 +32,7 @@ export default function Sidebar() {
   const { user, logout, can } = useAuthStore()
   const navigate = useNavigate()
   const [pendingCount, setPendingCount] = useState(0)
+  const [reportCount, setReportCount] = useState(0)
 
   const canPublish = can('articles.publish')
 
@@ -50,6 +51,22 @@ export default function Sidebar() {
     return () => { cancelled = true; clearInterval(interval) }
   }, [canPublish])
 
+  // New reader reports badge
+  const canModerate = can('comments.moderate')
+  useEffect(() => {
+    if (!canModerate) return
+    let cancelled = false
+    const fetchCount = async () => {
+      try {
+        const res = await apiClient.get('/reports/new-count')
+        if (!cancelled) setReportCount(res.data?.data?.count ?? 0)
+      } catch { /* silent */ }
+    }
+    fetchCount()
+    const interval = setInterval(fetchCount, 60_000)
+    return () => { cancelled = true; clearInterval(interval) }
+  }, [canModerate])
+
   const navItems: NavItem[] = [
     { to: '/dashboard',  icon: <LayoutDashboard className="w-5 h-5" />, label: 'لوحة التحكم' },
     { to: '/articles',   icon: <FileText className="w-5 h-5" />,        label: 'المقالات', permission: 'articles.create' },
@@ -59,6 +76,7 @@ export default function Sidebar() {
     { to: '/users',      icon: <Users className="w-5 h-5" />,           label: 'فريق التحرير', permission: 'users.manage' },
     { to: '/writers',    icon: <Feather className="w-5 h-5" />,         label: 'الكُتّاب', permission: 'users.manage' },
     { to: '/comments',   icon: <MessageSquare className="w-5 h-5" />,   label: 'التعليقات', permission: 'comments.moderate' },
+    { to: '/reports',    icon: <Flag className="w-5 h-5" />,            label: 'البلاغات والاقتراحات', permission: 'comments.moderate', badge: reportCount },
     { to: '/tickers',    icon: <Radio className="w-5 h-5" />,           label: 'الشريط الإخباري', permission: 'tickers.manage' },
     { to: '/media',      icon: <Image className="w-5 h-5" />,           label: 'مكتبة الوسائط', permission: 'media.manage' },
     { to: '/calendar',   icon: <Calendar className="w-5 h-5" />,        label: 'التقويم', permission: 'articles.editAll' },

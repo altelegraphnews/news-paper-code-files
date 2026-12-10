@@ -128,7 +128,18 @@ const submissionLimiter = createLimiter({
   keyPrefix: 'submission',
 });
 
+/**
+ * Public "report a problem / suggest an edit" form: 5 per hour per IP
+ */
+const reportLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: 'لقد أرسلت عدداً كبيراً من البلاغات، يرجى المحاولة لاحقاً',
+  keyPrefix: 'report',
+});
+
 module.exports = {
+  reportLimiter,
   publicLimiter,
   authLimiter,
   adminLimiter,

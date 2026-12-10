@@ -109,6 +109,7 @@ app.use(`${apiBase}/homepage`, homepageRoutes);
 app.use(`${apiBase}/media`, mediaRoutes);
 app.use(`${apiBase}/notifications`, notificationRoutes);
 app.use(`${apiBase}/submissions`, require('./src/routes/submissions'));
+app.use(`${apiBase}/reports`, require('./src/routes/reports'));
 
 // ─── 404 & Error handlers ─────────────────────────────────────────────────────
 app.use(notFoundHandler);

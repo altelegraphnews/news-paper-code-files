@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PageHeader from '@/components/layout/PageHeader';
 import Reveal from '@/components/ui/Reveal';
 import SubmitForm from '@/components/submit/SubmitForm';
@@ -47,6 +48,14 @@ export default function ContactPage() {
           >
             {SUBMIT_EMAIL}
           </a>
+          <br />
+          وجدت خطأً أو مشكلةً في الموقع؟{' '}
+          <Link
+            href="/report"
+            className="font-arabic text-accent-700 dark:text-accent-300 hover:text-accent underline decoration-accent/40 underline-offset-4"
+          >
+            أبلِغنا أو اقترح تعديلاً
+          </Link>
         </p>
       </Reveal>
 
