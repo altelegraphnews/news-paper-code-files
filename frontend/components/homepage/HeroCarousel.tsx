@@ -150,28 +150,28 @@ export default function HeroCarousel({ slides, interval = 6500, className = '' }
                 {/* Writer: round portrait + name. The excerpt and date were
                     dropped so nothing but the headline sits over the picture. */}
                 {article.author?.name && (
-                  <div className={`${isActive ? 'rise rise-3' : ''} inline-flex items-center gap-4 md:gap-6 rounded-full bg-ink/45 backdrop-blur-sm ring-1 ring-accent/30 py-2 ps-2 pe-6 md:pe-10 shadow-[0_8px_32px_rgba(0,0,0,0.35)]`}>
-                    <span className="relative flex-shrink-0 rounded-full p-1 bg-gradient-to-br from-accent-200 via-accent to-accent-700 shadow-lg">
+                  <div className={`${isActive ? 'rise rise-3' : ''} inline-flex items-center gap-4 md:gap-6 rounded-full bg-ink/70 backdrop-blur-md ring-1 ring-accent/30 py-2 ps-2 pe-6 md:pe-10 shadow-[0_8px_32px_rgba(0,0,0,0.35)]`}>
+                    <span className="relative flex-shrink-0 rounded-full p-1.5 bg-gradient-to-br from-accent-200 via-accent to-accent-700 shadow-lg">
                       {avatarUrl(article.author.avatar) ? (
-                        <span className="relative block w-24 h-24 md:w-36 md:h-36 rounded-full overflow-hidden ring-[3px] ring-ink">
+                        <span className="relative block w-28 h-28 md:w-44 md:h-44 rounded-full overflow-hidden ring-[3px] ring-ink">
                           <Image
-                            src={avatarSrc(article.author.avatar, 144)!}
+                            src={avatarSrc(article.author.avatar, 176)!}
                             alt={writerDisplayName(article.author)}
                             fill
                             unoptimized
                             className="object-cover"
-                            sizes="144px"
+                            sizes="176px"
                           />
                         </span>
                       ) : (
-                        <span className="flex w-24 h-24 md:w-36 md:h-36 rounded-full ring-[3px] ring-ink bg-primary-900 items-center justify-center" aria-hidden="true">
+                        <span className="flex w-28 h-28 md:w-44 md:h-44 rounded-full ring-[3px] ring-ink bg-primary-900 items-center justify-center" aria-hidden="true">
                           <span className="text-accent-200 font-heading font-bold text-4xl md:text-6xl">{article.author.name.charAt(0)}</span>
                         </span>
                       )}
                     </span>
                     <span className="flex flex-col gap-0.5">
-                      <span className="font-arabic text-sm md:text-lg text-accent-200 tracking-wide">بقلم</span>
-                      <span className="font-heading font-bold text-2xl md:text-4xl text-paper leading-snug [text-shadow:0_2px_16px_rgba(0,0,0,0.6)]">
+                      <span className="font-arabic text-base md:text-xl text-accent-200 tracking-wide">بقلم</span>
+                      <span className="font-heading font-bold text-3xl md:text-[2.6rem] text-paper leading-snug [text-shadow:0_2px_16px_rgba(0,0,0,0.6)]">
                         {writerDisplayName(article.author)}
                       </span>
                     </span>
