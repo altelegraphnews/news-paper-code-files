@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Facebook, Twitter, Youtube, Instagram, Mail, MapPin, Rss } from 'lucide-react';
+import { Facebook, Twitter, Youtube, Instagram, Send, Mail, MapPin, Rss, type LucideIcon } from 'lucide-react';
+import { SOCIAL_LINKS, type SocialNetwork } from '@/lib/social';
 import NewsletterForm from '@/components/ui/NewsletterForm';
 import { API_URL } from '@/lib/api';
 import { buildNavLinks, STATIC_NAV_LINKS } from '@/lib/nav';
@@ -14,14 +15,18 @@ const footerLinks = [
   { label: 'عن التلغراف', href: '/about' },
   { label: 'سياسة الخصوصية', href: '/privacy' },
   { label: 'شروط الاستخدام', href: '/terms' },
+  { label: 'الإبلاغ عن مشكلة أو اقتراح تعديل', href: '/report' },
 ];
 
-const socialLinks = [
-  { label: 'فيسبوك', href: 'https://facebook.com/altilgraf', icon: Facebook },
-  { label: 'تويتر / إكس', href: 'https://twitter.com/altilgraf', icon: Twitter },
-  { label: 'يوتيوب', href: 'https://youtube.com/@altilgraf', icon: Youtube },
-  { label: 'إنستغرام', href: 'https://instagram.com/altilgraf', icon: Instagram },
-];
+const SOCIAL_ICONS: Record<SocialNetwork, LucideIcon> = {
+  facebook: Facebook,
+  x: Twitter,
+  telegram: Send,
+  instagram: Instagram,
+  youtube: Youtube,
+};
+
+const socialLinks = SOCIAL_LINKS.filter((s) => s.href).map((s) => ({ ...s, icon: SOCIAL_ICONS[s.network] }));
 
 export default async function Footer() {
   const year = new Date().getFullYear();
