@@ -114,7 +114,10 @@ const clip = (text, max) => {
  * `{ full: false }` gives the short version with the excerpt instead, for
  * Instagram, whose captions stop at 2,200 characters.
  */
-const buildMessage = (article, { full = true } = {}) => {
+// Said at the end of a post that had to be cut; the link card sits under it.
+const CONTINUE_NOTE = '\n\nتكملة المقال على الموقع 👇';
+
+const buildMessage = (article, { full = true, limit = FACEBOOK_LIMIT } = {}) => {
   const lines = [];
   if (article.category?.name) lines.push(`🗞 ${plain(article.category.name, 80)}`);
   lines.push(plain(article.title, 200));
@@ -130,7 +133,9 @@ const buildMessage = (article, { full = true } = {}) => {
     if (excerpt) lines.push('', excerpt);
   }
 
-  return clip(lines.join('\n'), FACEBOOK_LIMIT);
+  const text = lines.join('\n');
+  if (text.length <= limit) return text;
+  return `${clip(text, limit - CONTINUE_NOTE.length)}${CONTINUE_NOTE}`;
 };
 
 /**

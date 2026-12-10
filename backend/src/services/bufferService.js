@@ -147,6 +147,8 @@ const xWeight = (text) => {
  * `field` is the article's once-only claim for that network; `build` returns
  * null when the article cannot go to it.
  */
+const BUFFER_FACEBOOK_LIMIT = 4900;
+
 const NETWORKS = {
   twitter: {
     label: 'X',
@@ -171,7 +173,10 @@ const NETWORKS = {
     label: 'Facebook',
     field: 'facebookPostedAt',
     build: (article, link) => ({
-      text: pageMessage(article),
+      // Buffer refuses Facebook posts over 5,000 characters, far below the
+      // Page's own limit, so a long article is cut there with a pointer to
+      // the link card.
+      text: pageMessage(article, { limit: BUFFER_FACEBOOK_LIMIT }),
       metadata: { facebook: { type: 'post', linkAttachment: { url: link } } },
     }),
   },
