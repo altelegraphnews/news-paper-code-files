@@ -17,6 +17,15 @@ interface HeroCarouselProps {
 const articleUrl = (article: Article) =>
   `/article/${article.category?.slug || 'uncategorized'}/${article.slug}`;
 
+/**
+ * The headline as the slide shows it: only the main title. Many titles carry
+ * a second part after a blank line («المهمَّشون في روايات…\n\nبين الاغتراب…»),
+ * and printing it all buried the picture under three lines of type. The
+ * article page still shows the full title.
+ */
+const slideTitle = (title: string) =>
+  (title.split(/\n\s*\n/)[0] || title).replace(/\s+/g, ' ').trim().replace(/\s*[:：،,]$/, '');
+
 const ARABIC_NUMERALS = ['١', '٢', '٣', '٤', '٥', '٦', '٧'];
 
 /**
@@ -135,7 +144,7 @@ export default function HeroCarousel({ slides, interval = 6500, className = '' }
                 </div>
 
                 <h2 className={`${isActive ? 'rise rise-2' : ''} text-2xl md:text-4xl lg:text-[2.75rem] font-heading font-bold text-paper leading-[1.5] mb-4 line-clamp-3 [text-shadow:0_2px_24px_rgba(0,0,0,0.5)]`}>
-                  <span className="headline-link">{article.title}</span>
+                  <span className="headline-link">{slideTitle(article.title)}</span>
                 </h2>
 
                 {/* Writer: round portrait + name. The excerpt and date were

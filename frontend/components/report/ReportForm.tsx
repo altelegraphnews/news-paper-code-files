@@ -65,7 +65,7 @@ export default function ReportForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.success === false) {
-        throw new Error(data.errors?.[0]?.message || data.message || 'تعذّر الإرسال، يرجى المحاولة لاحقاً.');
+        throw new Error(data.details?.[0]?.message || data.message || 'تعذّر الإرسال، يرجى المحاولة لاحقاً.');
       }
       setStatus('success');
       setMessage('');
