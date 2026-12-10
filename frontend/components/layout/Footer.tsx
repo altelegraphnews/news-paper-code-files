@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Facebook, Twitter, Youtube, Instagram, Send, Mail, MapPin, Rss, type LucideIcon } from 'lucide-react';
+import { Facebook, Twitter, Youtube, Instagram, Send, Mail, MapPin, type LucideIcon } from 'lucide-react';
 import { SOCIAL_LINKS, type SocialNetwork } from '@/lib/social';
 import NewsletterForm from '@/components/ui/NewsletterForm';
 import { API_URL } from '@/lib/api';
@@ -79,13 +79,6 @@ export default async function Footer() {
                   <Icon className="w-4 h-4" />
                 </a>
               ))}
-              <a
-                href="/feed.xml"
-                aria-label="RSS"
-                className="w-9 h-9 rounded-full border border-white/15 hover:border-accent hover:bg-accent hover:text-ink text-paper/80 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
-              >
-                <Rss className="w-4 h-4" />
-              </a>
             </div>
           </div>
 

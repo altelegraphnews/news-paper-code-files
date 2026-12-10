@@ -29,7 +29,7 @@ export const SITE_ALT_NAMES = [
   'التلغراف الثقافية',
 ];
 
-export const TWITTER_HANDLE = '@altilgraf';
+export const TWITTER_HANDLE = '@altelegraphmag';
 
 export const SITE_DESCRIPTION =
   'التلغراف — مجلة ثقافية وأدبية تُعنى بالشعر والسرد والقراءات النقدية والفكر والحوار والترجمة';
